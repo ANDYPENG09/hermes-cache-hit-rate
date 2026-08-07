@@ -1,0 +1,16 @@
+{
+  "name": "cache-hit-rate",
+  "label": "Cache Hit Rate",
+  "description": "Token cache hit rate card for the Analytics page",
+  "icon": "⚡",
+  "version": "1.0.0",
+  "tab": {
+    "hidden": true
+  },
+  "slots": [
+    "analytics:top"
+  ],
+  "entry": "dist/index.js",
+  "has_api": false,
+  "source": "user"
+}
