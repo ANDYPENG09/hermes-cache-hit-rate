@@ -6,7 +6,7 @@
  */
 (function () {
   const SDK = window.__HERMES_PLUGIN_SDK__;
-  if (!SDK) return;
+  if (!SDK || !window.__HERMES_PLUGINS__?.registerSlot) return;
 
   const { React, hooks, fetchJSON } = SDK;
   const { useState, useEffect, useCallback } = hooks;
@@ -29,11 +29,10 @@
     const [error, setError] = useState(null);
 
     const load = useCallback(() => {
-      setError(null);
       fetchJSON("/api/analytics/usage?days=30")
         .then((d) => {
-          setData(d);
-          // 页面切换时兜底：若 showTokens 关闭，analytics 返回空，仍可渲染
+          setData(d || {});
+          setError(null);
         })
         .catch((e) => setError(String(e && e.message ? e.message : e)));
     }, []);
@@ -94,17 +93,24 @@
       );
     }
 
+    const tokens = value => {
+      const n = Number(value);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
     const t = data.totals || {};
-    const input = Number(t.total_input) || 0;
-    const cacheRead = Number(t.total_cache_read) || 0;
-    const output = Number(t.total_output) || 0;
+    const input = tokens(t.total_input);
+    const cacheRead = tokens(t.total_cache_read);
+    const output = tokens(t.total_output);
     const total = input + cacheRead;
     const rate = total > 0 ? (cacheRead / total) * 100 : 0;
 
     // 最近 7 天趋势
-    const daily = (data.daily || []).slice(-7).map((d) => {
-      const di = Number(d.input_tokens) || 0;
-      const dc = Number(d.cache_read_tokens) || 0;
+    const daily = (Array.isArray(data.daily) ? data.daily : [])
+      .filter(d => typeof d?.day === "string")
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .slice(-7).map((d) => {
+      const di = tokens(d.input_tokens);
+      const dc = tokens(d.cache_read_tokens);
       const dt = di + dc;
       return {
         day: String(d.day || "").slice(5), // MM-DD
@@ -118,7 +124,7 @@
     const rateColor = rate >= 90 ? "#10A37F" : rate >= 70 ? "#2563EB" : "#F59E0B";
 
     const rows = [
-      { label: "Cache Hit Rate", value: fmtPct(rate), valueColor: rateColor, bold: true },
+      { label: "Cache Hit Rate", value: total ? fmtPct(rate) : "—", valueColor: rateColor, bold: true },
       { label: "Cache Read Tokens", value: fmt(cacheRead) },
       { label: "Uncached Input Tokens", value: fmt(input) },
       { label: "Output Tokens", value: fmt(output) },
@@ -164,7 +170,7 @@
                 "div",
                 {
                   key: i,
-                  title: d.day + " 命中 " + fmtPct(d.rate),
+                  title: d.day + " 命中 " + (d.cache + d.input ? fmtPct(d.rate) : "—"),
                   style: {
                     flex: 1,
                     display: "flex",

@@ -15,44 +15,17 @@ A lightweight dashboard plugin for [Hermes Agent](https://github.com/NousResearc
 
 ## Installation
 
-1. Clone or download this repo into your Hermes plugins directory:
+For Hermes versions supporting the [standalone web dashboard plugin SDK](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/extending-the-dashboard.md), install the two runtime files from this checkout. Hermes discovers the manifest under the plugin’s `dashboard/` subdirectory. This extension targets the legacy web dashboard.
 
-   ```bash
-   # HERMES_HOME is usually ~/.hermes
-   git clone https://github.com/ANDYPENG09/hermes-cache-hit-rate.git \
-     $HERMES_HOME/plugins/cache-hit-rate
-   ```
-
-2. Enable the plugin:
-
-   ```bash
-   hermes config set plugins.enabled '["cache-hit-rate"]'
-   ```
-
-3. Make sure token analytics is enabled:
-
-   ```bash
-   hermes config set dashboard.show_token_analytics true
-   ```
-
-4. Restart the dashboard (or trigger a plugin rescan from the browser):
-
-   ```bash
-   hermes dashboard --host 0.0.0.0 --port 9119 --no-open
-   # then open /api/dashboard/plugins/rescan in your browser
-   ```
-
-5. Open the **Analytics** page — the card appears at the top.
-
-## Layout
-
+```bash
+dashboard="${HERMES_HOME:-$HOME/.hermes}/plugins/cache-hit-rate/dashboard"
+mkdir -p "$dashboard"
+cp manifest.json index.js "$dashboard/"
+hermes plugins enable cache-hit-rate
+hermes config set dashboard.show_token_analytics true
 ```
-plugins/
-└── cache-hit-rate/
-    ├── manifest.json      # plugin manifest (slots: analytics:top)
-    └── dist/
-        └── index.js       # card component (Hermes Plugin SDK)
-```
+
+Restart the dashboard and open **Analytics**. To check the manifest, card rendering and refresh behavior offline, run `node --test tests/card.cjs` from the checkout.
 
 ## How It Works
 

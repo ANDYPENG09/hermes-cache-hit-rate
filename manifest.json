@@ -10,7 +10,7 @@
   "slots": [
     "analytics:top"
   ],
-  "entry": "dist/index.js",
+  "entry": "index.js",
   "has_api": false,
   "source": "user"
 }
